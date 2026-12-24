@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas & Happy New Year</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream-top: #fffdf8;
+      --bg-cream-mid: #f5efe4;
+      --bg-cream-bot: #e8dfd0;
+      --christmas-red: #b11226;
+      --christmas-red-dark: #8e0d1d;
+      --christmas-green: #114b35;
+      --christmas-green-light: #1e6b4d;
+      --text-dark: #163b2c;
+      --text-body: #2f3e36;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --border: rgba(17, 75, 53, 0.18);
+      --accent-soft: rgba(177, 18, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at top, var(--bg-cream-top) 0%, var(--bg-cream-mid) 55%, var(--bg-cream-bot) 100%);
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    /* 눈 내리는 배경 캔버스 */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 상단 바 (우측 음악 버튼 & 페이지 번호) */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(255, 253, 248, 0.88), transparent);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .music-btn {
+      background: rgba(17, 75, 53, 0.08);
+      color: var(--christmas-green);
+      border: 1px solid rgba(17, 75, 53, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .music-btn:hover {
+      background: var(--christmas-green);
+      color: #fff;
+    }
+
+    .page-indicator {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--christmas-red);
+      letter-spacing: 0.08em;
+    }
+
+    /* 슬라이드 컨테이너 (총 6페이지) */
+    .slider-viewport {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .slides-track {
+      display: flex;
+      width: 600%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      width: 16.6667%;
+      height: 100%;
+      padding: 66px 16px 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 740px;
+      margin: auto 0;
+    }
+
+    /* 3~5페이지 풀와이드 사진 슬라이드 전용 폭 */
+    .slide-inner.wide {
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--christmas-red);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 3.8vw, 2.15rem);
+      line-height: 1.3;
+      margin-bottom: 14px;
+      color: var(--christmas-green);
+      word-break: keep-all;
+    }
+
+    p {
+      font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+      line-height: 1.75;
+      color: var(--text-body);
+      word-break: keep-all;
+    }
+
+    /* 1페이지 포인세티아 표지 */
+    .cover-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 16px;
+    }
+
+    .poinsettia-deco {
+      width: clamp(100px, 18vw, 150px);
+      height: auto;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.14));
+      margin-bottom: 8px;
+    }
+
+    .cover-script {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(3.6rem, 11vw, 6.8rem);
+      font-weight: 400;
+      color: var(--christmas-red);
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      text-shadow: 0 3px 10px rgba(177, 18, 38, 0.16);
+      margin: 4px 0 12px;
+      word-break: keep-all;
+    }
+
+    .cover-divider {
+      width: 68px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--christmas-red), var(--christmas-green));
+      margin: 12px auto 14px;
+      border-radius: 99px;
+    }
+
+    .cover-sub {
+      font-family: "Montserrat", sans-serif;
+      font-size: clamp(0.98rem, 2.6vw, 1.5rem);
+      font-weight: 600;
+      color: var(--christmas-green);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    /* 2페이지 인사말 카드 */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin-top: 16px;
+      text-align: left;
+      box-shadow: 0 12px 30px rgba(17, 75, 53, 0.08);
+    }
+
+    .scripture-quote {
+      border-left: 3px solid var(--christmas-red);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      background: var(--accent-soft);
+      border-radius: 0 10px 10px 0;
+      color: var(--christmas-red-dark);
+      font-size: clamp(0.92rem, 2.2vw, 1.02rem);
+      font-weight: 700;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .letter-body p + p {
+      margin-top: 12px;
+    }
+
+    .letter-highlight {
+      color: var(--christmas-red);
+      font-weight: 700;
+    }
+
+    .letter-closing {
+      margin-top: 18px;
+      font-weight: 800;
+      color: var(--christmas-green);
+    }
+
+    .letter-signature {
+      margin-top: 16px;
+      text-align: right;
+      color: var(--christmas-green);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* 3~5페이지 풀와이드 자동 캐러셀 */
+    .fw-carousel {
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .fw-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(17, 75, 53, 0.25);
+      background: #1b2e26;
+      box-shadow: 0 14px 32px rgba(17, 75, 53, 0.16);
+    }
+
+    .fw-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      touch-action: pan-x;
+    }
+
+    .fw-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fw-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f5efe4;
+      font-size: 0.95rem;
+      position: relative;
+    }
+
+    .fw-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fw-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(17, 75, 53, 0.72);
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .fw-btn:hover { background: rgba(177, 18, 38, 0.9); }
+    .fw-btn.prev { left: 10px; }
+    .fw-btn.next { right: 10px; }
+
+    .fw-counter {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(17, 75, 53, 0.25);
+      color: var(--christmas-green);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      z-index: 10;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fw-caption {
+      margin-top: 12px;
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      font-weight: 700;
+      color: var(--christmas-red);
+      min-height: 1.4em;
+    }
+
+    .fw-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fw-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(17, 75, 53, 0.22);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .fw-dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: var(--christmas-red);
+    }
+
+    /* 6페이지 마무리 링크 버튼 */
+    .cta-btn {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: var(--christmas-red);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      box-shadow: 0 6px 16px rgba(177, 18, 38, 0.22);
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .cta-btn.outline {
+      background: transparent;
+      color: var(--christmas-green);
+      border: 1.5px solid var(--christmas-green);
+      box-shadow: none;
+    }
+
+    .cta-btn.outline:hover {
+      background: var(--christmas-green);
+      color: #fff;
+    }
+
+    /* 하단 네비게이션 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to top, rgba(232, 223, 208, 0.92), transparent);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--christmas-green);
+      border: 1px solid rgba(17, 75, 53, 0.3);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--christmas-green);
+      color: #fff;
+      border-color: var(--christmas-green);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(17, 75, 53, 0.25);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 99px;
+      background: var(--christmas-red);
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px 18px; margin-top: 12px; }
+      .letter-body p { font-size: 0.92rem; line-height: 1.65; }
+      .fw-viewport { aspect-ratio: 4 / 3; border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 배경음악 -->
+  <audio id="bgm" autoplay loop preload="auto"></audio>
+
+  <header class="topbar">
+    <div class="top-controls">
+      <button class="music-btn" id="musicToggle">음악 ON</button>
+      <div class="page-indicator" id="pageIndicator">01 / 06</div>
+    </div>
+  </header>
+
+  <main class="slider-viewport" id="viewport">
+    <div class="slides-track" id="track">
+
+      <!-- 01: 메인 표지 (포인세티아 + 진한 레드 & 진한 그린 캘리그라피) -->
+      <section class="slide">
+        <div class="slide-inner wide">
+          <div class="cover-wrap">
+            <svg class="poinsettia-deco" viewBox="0 0 160 110" aria-hidden="true">
+              <!-- 진한 그린 잎 -->
+              <path d="M80 58 C55 25, 22 30, 12 45 C35 58, 55 64, 80 58 Z" fill="#14533c"/>
+              <path d="M80 58 C105 25, 138 30, 148 45 C125 58, 105 64, 80 58 Z" fill="#14533c"/>
+              <path d="M80 58 C65 88, 35 95, 22 86 C38 68, 58 60, 80 58 Z" fill="#0f3f2d"/>
+              <path d="M80 58 C95 88, 125 95, 138 86 C122 68, 102 60, 80 58 Z" fill="#0f3f2d"/>
+              <!-- 진한 빨강 포인세티아 꽃잎 -->
+              <path d="M80 55 C68 22, 48 16, 40 24 C46 42, 62 52, 80 55 Z" fill="#b11226"/>
+              <path d="M80 55 C92 22, 112 16, 120 24 C114 42, 98 52, 80 55 Z" fill="#b11226"/>
+              <path d="M80 55 C52 46, 36 58, 38 68 C55 72, 68 64, 80 55 Z" fill="#991021"/>
+              <path d="M80 55 C108 46, 124 58, 122 68 C105 72, 92 64, 80 55 Z" fill="#991021"/>
+              <path d="M80 55 C72 82, 74 96, 80 100 C86 96, 88 82, 80 55 Z" fill="#c81d32"/>
+              <path d="M80 55 C74 30, 76 14, 80 10 C84 14, 86 30, 80 55 Z" fill="#c81d32"/>
+              <!-- 꽃 수술 -->
+              <circle cx="80" cy="55" r="7" fill="#e5b869"/>
+              <circle cx="76" cy="52" r="2.5" fill="#fff3c4"/>
+              <circle cx="84" cy="53" r="2.5" fill="#fff3c4"/>
+              <circle cx="80" cy="59" r="2.5" fill="#fff3c4"/>
+            </svg>
+
+            <h1 class="cover-script">Merry Christmas</h1>
+            <div class="cover-divider"></div>
+            <div class="cover-sub">AND HAPPY NEW YEAR</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02: 인사 페이지 -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">With Gratitude &amp; Joy</span>
+          <h2>기쁜 성탄,<br>주님의 은혜와 평안을 전합니다.</h2>
+          <div class="card letter-body">
+            <div class="scripture-quote">
+              "하늘에는 영광이요, 땅에서는 하나님이 기뻐하신 사람들 중에 평화로다."
+            </div>
+            <p>함께 예닮삶의 길을 걷는 귀한 동역자 여러분, <br>우리 주 예수 그리스도의 성탄을 맞아 크신 은혜와 평강이 가득하기를 진심으로 축복합니다.</p>
+            <p>성탄절은 세상의 화려한 축제가 아니라, <br>가장 높으신 하나님께서 죄인 된 우리를 살리시려 가장 낮은 이 땅에 찾아오신 <span class="letter-highlight">'구원의 기적'</span>입니다. <br>또한 우리가 평생 닮아가야 할 사랑과 겸손의 가장 완전한 본이 되신 날입니다.</p>
+            <p>예닮삶을 걸어가는 우리의 걸음이 때로 버거울지라도, <br>하늘 보좌를 버리고 이 땅에 오신 주님께서 지금도 <span class="letter-highlight">'임마누엘'</span>로 함께 걸어주십니다. <br>이 성탄의 계절에 구주 예수 그리스도를 마음 깊이 모시고, <br>주님을 닮은 사랑과 참된 평안, <br>구원의 기쁨을 풍성히 누리시기를 간절히 기도합니다.</p>
+            <p class="letter-closing">메리 크리스마스!</p>
+            <div class="letter-signature">수원중앙침례교회 담임목사 고명진</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03: 중앙교회 사역 사진 27장 (자동 슬라이드 2.2초) -->
+      <section class="slide">
+        <div class="slide-inner wide">
+          <h2>중앙교회 이야기</h2>
+          <div class="fw-carousel" data-auto="2200">
+            <div class="fw-viewport">
+              <button type="button" class="fw-btn prev" aria-label="이전 사진">&#8249;</button>
+              <div class="fw-track">
+                <div class="fw-slide" data-caption="2026 신년축복성회"><img src="중앙교회/001신년축복성회1.jpg" alt="신년축복성회 1" onerror="this.parentElement.textContent='001신년축복성회1.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 신년축복성회"><img src="중앙교회/001신년축복성회2.jpg" alt="신년축복성회 2" onerror="this.parentElement.textContent='001신년축복성회2.jpg'"></div>
+                <div class="fw-slide" data-caption="다시 예닮삶"><img src="중앙교회/002다시예닮삶1.jpg" alt="다시 예닮삶 1" onerror="this.parentElement.textContent='002다시예닮삶1.jpg'"></div>
+                <div class="fw-slide" data-caption="다시 예닮삶"><img src="중앙교회/002다시예닮삶2.jpg" alt="다시 예닮삶 2" onerror="this.parentElement.textContent='002다시예닮삶2.jpg'"></div>
+                <div class="fw-slide" data-caption="다시 예닮삶"><img src="중앙교회/002다시예닮삶3.jpg" alt="다시 예닮삶 3" onerror="this.parentElement.textContent='002다시예닮삶3.jpg'"></div>
+                <div class="fw-slide" data-caption="다시 예닮삶"><img src="중앙교회/002다시예닮삶4.jpg" alt="다시 예닮삶 4" onerror="this.parentElement.textContent='002다시예닮삶4.jpg'"></div>
+                <div class="fw-slide" data-caption="사계콘서트"><img src="중앙교회/003사계콘서트1.jpg" alt="사계콘서트 1" onerror="this.parentElement.textContent='003사계콘서트1.jpg'"></div>
+                <div class="fw-slide" data-caption="사계콘서트"><img src="중앙교회/003사계콘서트2.jpg" alt="사계콘서트 2" onerror="this.parentElement.textContent='003사계콘서트2.jpg'"></div>
+                <div class="fw-slide" data-caption="사계콘서트"><img src="중앙교회/003사계콘서트3.jpg" alt="사계콘서트 3" onerror="this.parentElement.textContent='003사계콘서트3.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 부활대행진"><img src="중앙교회/004 2026 부활대행진1.jpg" alt="2026 부활대행진 1" onerror="this.parentElement.textContent='004 2026 부활대행진1.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 부활대행진"><img src="중앙교회/004 2026 부활대행진2.jpg" alt="2026 부활대행진 2" onerror="this.parentElement.textContent='004 2026 부활대행진2.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 부활대행진"><img src="중앙교회/004 2026 부활대행진3.jpg" alt="2026 부활대행진 3" onerror="this.parentElement.textContent='004 2026 부활대행진3.jpg'"></div>
+                <div class="fw-slide" data-caption="새성전입당예배"><img src="중앙교회/005 새성전입당예배.jpg" alt="새성전입당예배 1" onerror="this.parentElement.textContent='005 새성전입당예배.jpg'"></div>
+                <div class="fw-slide" data-caption="새성전입당예배"><img src="중앙교회/005 새성전입당예배2.jpg" alt="새성전입당예배 2" onerror="this.parentElement.textContent='005 새성전입당예배2.jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 단기선교"><img src="중앙교회/006 선교 (몽골단기선교)1.jpg" alt="몽골단기선교 1" onerror="this.parentElement.textContent='006 선교 (몽골단기선교)1.jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 단기선교"><img src="중앙교회/006 선교 (몽골단기선교)2.jpg" alt="몽골단기선교 2" onerror="this.parentElement.textContent='006 선교 (몽골단기선교)2.jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 단기선교"><img src="중앙교회/006 선교 (몽골단기선교)3.jpg" alt="몽골단기선교 3" onerror="this.parentElement.textContent='006 선교 (몽골단기선교)3.jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 단기선교"><img src="중앙교회/006 선교 (몽골단기선교)4.jpg" alt="몽골단기선교 4" onerror="this.parentElement.textContent='006 선교 (몽골단기선교)4.jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 전국바이블올림피아드"><img src="중앙교회/006 선교 (몽골전국바이블올림피아드).jpg" alt="몽골전국바이블올림피아드 1" onerror="this.parentElement.textContent='006 선교 (몽골전국바이블올림피아드).jpg'"></div>
+                <div class="fw-slide" data-caption="몽골 전국바이블올림피아드"><img src="중앙교회/006 선교 (몽골전국바이블올림피아드)2.jpg" alt="몽골전국바이블올림피아드 2" onerror="this.parentElement.textContent='006 선교 (몽골전국바이블올림피아드)2.jpg'"></div>
+                <div class="fw-slide" data-caption="교구리더 리트릿"><img src="중앙교회/007 교구리더리트릿.jpg" alt="교구리더리트릿" onerror="this.parentElement.textContent='007 교구리더리트릿.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 홀리윈페스티벌"><img src="중앙교회/007 홀리윈페스티벌1.jpg" alt="홀리윈페스티벌 1" onerror="this.parentElement.textContent='007 홀리윈페스티벌1.jpg'"></div>
+                <div class="fw-slide" data-caption="2026 홀리윈페스티벌"><img src="중앙교회/007 홀리윈페스티벌2.jpg" alt="홀리윈페스티벌 2" onerror="this.parentElement.textContent='007 홀리윈페스티벌2.jpg'"></div>
+                <div class="fw-slide" data-caption="가을부흥회, 복음으로 물들다"><img src="중앙교회/008 가을부흥회 복음으로 물들다1.jpg" alt="가을부흥회 1" onerror="this.parentElement.textContent='008 가을부흥회 복음으로 물들다1.jpg'"></div>
+                <div class="fw-slide" data-caption="가을부흥회, 복음으로 물들다"><img src="중앙교회/008 가을부흥회 복음으로 물들다2.jpg" alt="가을부흥회 2" onerror="this.parentElement.textContent='008 가을부흥회 복음으로 물들다2.jpg'"></div>
+                <div class="fw-slide" data-caption="담임목사님과 함께하는 성지순례"><img src="중앙교회/0081 담임목사님과 함께하는  성지순례1.jpg" alt="담임목사님과 함께하는 성지순례" onerror="this.parentElement.textContent='009 마구간의 사랑이야기1.jpg'"></div>
+                <div class="fw-slide" data-caption="담임목사님과 함께하는 성지순례"><img src="중앙교회/0081 담임목사님과 함께하는  성지순례2.jpg" alt="담임목사님과 함께하는 성지순례" onerror="this.parentElement.textContent='009 마구간의 사랑이야기2.jpg'"></div>
+                <div class="fw-slide" data-caption="마구간의 사랑이야기"><img src="중앙교회/009 마구간의 사랑이야기1.jpg" alt="마구간의 사랑이야기 1" onerror="this.parentElement.textContent='009 마구간의 사랑이야기1.jpg'"></div>
+                <div class="fw-slide" data-caption="마구간의 사랑이야기"><img src="중앙교회/009 마구간의 사랑이야기2.jpg" alt="마구간의 사랑이야기 2" onerror="this.parentElement.textContent='009 마구간의 사랑이야기2.jpg'"></div>
+              </div>
+              <button type="button" class="fw-btn next" aria-label="다음 사진">&#8250;</button>
+              <div class="fw-counter">1 / 29</div>
+            </div>
+            <div class="fw-caption">2026 신년축복성회</div>
+            <div class="fw-dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04: 복지재단 사역 사진 10장 (자동 슬라이드) -->
+      <section class="slide">
+        <div class="slide-inner wide">
+          <h2>중앙복지재단 이야기</h2><div class="fw-carousel" data-auto="2200">
+            <div class="fw-viewport">
+              <button type="button" class="fw-btn prev" aria-label="이전 사진">&#8249;</button>
+              <div class="fw-track">
+                <div class="fw-slide" data-caption="수원복지재단 · 장애인의 날 캠페인"><img src="중앙복지재단/000 수원복지재단 - 장애인의날 캠페인.jpg" alt="수원복지재단 장애인의날 캠페인" onerror="this.parentElement.textContent='000 수원복지재단 - 장애인의날 캠페인.png'"></div>
+                <div class="fw-slide" data-caption="수원복지재단 · 행복나눔상자"><img src="중앙복지재단/000 수원복지재단 - 행복나눔상자.jpg" alt="수원복지재단 행복나눔상자" onerror="this.parentElement.textContent='000 수원복지재단 - 행복나눔상자.png'"></div>
+                <div class="fw-slide" data-caption="수원복지재단 · 화려한 봄날"><img src="중앙복지재단/000 수원복지재단 - 화려한봄날.jpg" alt="수원복지재단 화려한봄날" onerror="this.parentElement.textContent='000 수원복지재단 - 화려한봄날.png'"></div>
+                <div class="fw-slide" data-caption="꿈자리보금자리 · 베이커리 바리스타 도전기"><img src="중앙복지재단/001 꿈자리보금자리 - 베이커리 바리스타 도전기.jpg" alt="꿈자리보금자리 베이커리 바리스타 도전기" onerror="this.parentElement.textContent='001 꿈자리보금자리 - 베이커리 바리스타 도전기.png'"></div>
+                <div class="fw-slide" data-caption="버드내노인복지관 · 개관 20주년 기념"><img src="중앙복지재단/002 버드내노인복지관 - 개관20주년기념.jpg" alt="버드내노인복지관 개관20주년기념" onerror="this.parentElement.textContent='002 버드내노인복지관 - 개관20주년기념.png'"></div>
+                <div class="fw-slide" data-caption="수원시외국인복지센터 · 다문화한가족축제"><img src="중앙복지재단/003 수원시외국인복지센터 - 다문화한가족축제.jpg" alt="수원시외국인복지센터 다문화한가족축제" onerror="this.parentElement.textContent='003 수원시외국인복지센터 - 다문화한가족축제.png'"></div>
+                <div class="fw-slide" data-caption="수원시장애인종합복지관 · 개관 20주년 기념"><img src="중앙복지재단/004 수원시장애인종합복지관 - 개관20주년기념.jpg" alt="수원시장애인종합복지관 개관20주년기념" onerror="this.parentElement.textContent='004 수원시장애인종합복지관 - 개관20주년기념.png'"></div>
+                <div class="fw-slide" data-caption="광교노인복지관 · 노인의 날"><img src="중앙복지재단/005 광교노인복지관 - 노인의날.jpg" alt="광교노인복지관 노인의날" onerror="this.parentElement.textContent='005 광교노인복지관 - 노인의날.png'"></div>
+                <div class="fw-slide" data-caption="수원시광교장애인주간이용시설 · 장애인의 날 기념행사"><img src="중앙복지재단/006 수원시광교장애인주간이용시설 - 장애인의날 기념행사.jpg" alt="수원시광교장애인주간이용시설 장애인의날 기념행사" onerror="this.parentElement.textContent='006 수원시광교장애인주간이용시설 - 장애인의날 기념행사.png'"></div>
+                <div class="fw-slide" data-caption="SK청솔노인복지관 · 청춘문화축제"><img src="중앙복지재단/007 SK청솔노인복지관 - 청춘문화축제.jpg" alt="SK청솔노인복지관 청춘문화축제" onerror="this.parentElement.textContent='007 SK청솔노인복지관 - 청춘문화축제.png'"></div>
+                <div class="fw-slide" data-caption="청솔재가노인지원서비스센터 · 새빛교실"><img src="중앙복지재단/008 청솔재가노인지원서비스센터 - 새빛교실.jpg" alt="청솔재가노인지원서비스센터 새빛교실" onerror="this.parentElement.textContent='008 청솔재가노인지원서비스센터 - 새빛교실.png'"></div>
+              </div>
+              <button type="button" class="fw-btn next" aria-label="다음 사진">&#8250;</button>
+              <div class="fw-counter">1 / 11</div>
+            </div>
+            <div class="fw-caption">수원복지재단 · 장애인의 날 캠페인</div>
+            <div class="fw-dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05: 중앙예닮학교 사역 사진 20장 (자동 슬라이드 2.2초) -->
+      <section class="slide">
+        <div class="slide-inner wide">
+          <h2>중앙예닮학교 이야기</h2>
+          <div class="fw-carousel" data-auto="2200">
+            <div class="fw-viewport">
+              <button type="button" class="fw-btn prev" aria-label="이전 사진">&#8249;</button>
+              <div class="fw-track">
+                <div class="fw-slide" data-caption="7기, 봄날의 벚꽃 아래"><img src="중앙예닮학교/01_7기 벚꽃 단체사진.jpg" alt="7기 벚꽃" onerror="this.parentElement.textContent='01_7기 벚꽃 단체사진.png'"></div>
+                <div class="fw-slide" data-caption="설렘 가득한 신입생 캠프"><img src="중앙예닮학교/02_신입생 캠프 단체사진.jpg" alt="신입생 캠프" onerror="this.parentElement.textContent='02_신입생 캠프 단체사진.jpg'"></div>
+                <div class="fw-slide" data-caption="함께 여는 입학설명회"><img src="중앙예닮학교/03_입학설명회 전경.jpg" alt="입학설명회 전경" onerror="this.parentElement.textContent='03_입학설명회 전경.jpg'"></div>
+                <div class="fw-slide" data-caption="신앙수련회, 뜨거운 찬양의 무대"><img src="중앙예닮학교/04_신앙수련회 찬양 무대.jpg" alt="신앙수련회 찬양 무대" onerror="this.parentElement.textContent='04_신앙수련회 찬양 무대.jpg'"></div>
+                <div class="fw-slide" data-caption="두 손 들고 올려드리는 찬양"><img src="중앙예닮학교/05_신앙수련회 두 손 들고 찬양.jpg" alt="신앙수련회 두 손 들고 찬양" onerror="this.parentElement.textContent='05_신앙수련회 두 손 들고 찬양.jpg'"></div>
+                <div class="fw-slide" data-caption="진심으로 주님을 높이는 시간"><img src="중앙예닮학교/06_신앙수련회 찬양하는 학생.jpg" alt="신앙수련회 찬양하는 학생" onerror="this.parentElement.textContent='06_신앙수련회 찬양하는 학생.jpg'"></div>
+                <div class="fw-slide" data-caption="7·8학년, 어깨동무하며 드리는 기도"><img src="중앙예닮학교/07_7 8학년 어깨동무 기도.jpg" alt="7 8학년 어깨동무 기도" onerror="this.parentElement.textContent='07_7 8학년 어깨동무 기도.jpg'"></div>
+                <div class="fw-slide" data-caption="7·8학년, 믿음의 순례길 벽화"><img src="중앙예닮학교/08_7 8학년 순례길 벽화.jpg" alt="7 8학년 순례길 벽화" onerror="this.parentElement.textContent='08_7 8학년 순례길 벽화.png'"></div>
+                <div class="fw-slide" data-caption="10학년, 은혜의 성지순례"><img src="중앙예닮학교/09_10학년 성지순례 단체사진.jpg" alt="10학년 성지순례" onerror="this.parentElement.textContent='09_10학년 성지순례 단체사진.jpg'"></div>
+                <div class="fw-slide" data-caption="11학년, 푸른 바닷가 국토순례"><img src="중앙예닮학교/10_11학년 국토순례 바닷가.jpg" alt="11학년 국토순례 바닷가" onerror="this.parentElement.textContent='10_11학년 국토순례 바닷가.jpg'"></div>
+                <div class="fw-slide" data-caption="예닮온도, 함께 배우고 자라는 교실"><img src="중앙예닮학교/11_예닮온도 함께 공부.jpg" alt="예닮온도 함께 공부" onerror="this.parentElement.textContent='11_예닮온도 함께 공부.jpg'"></div>
+                <div class="fw-slide" data-caption="꿈을 찾는 직업인 멘토링데이"><img src="중앙예닮학교/12_직업인 멘토링데이 활동.jpg" alt="직업인 멘토링데이 활동" onerror="this.parentElement.textContent='12_직업인 멘토링데이 활동.jpg'"></div>
+                <div class="fw-slide" data-caption="패기 넘치는 태권도 수업"><img src="중앙예닮학교/13_태권도 수업 발차기.jpg" alt="태권도 수업 발차기" onerror="this.parentElement.textContent='13_태권도 수업 발차기.jpg'"></div>
+                <div class="fw-slide" data-caption="달콤한 향기 가득한 요리 수업 마들렌"><img src="중앙예닮학교/14_요리 수업 마들렌.jpg" alt="요리 수업 마들렌" onerror="this.parentElement.textContent='14_요리 수업 마들렌.jpg'"></div>
+                <div class="fw-slide" data-caption="예닮패밀리, 따뜻한 크리스마스 칠판"><img src="중앙예닮학교/15_예닮패밀리 크리스마스 칠판.jpg" alt="예닮패밀리 크리스마스 칠판" onerror="this.parentElement.textContent='15_예닮패밀리 크리스마스 칠판.jpg'"></div>
+                <div class="fw-slide" data-caption="웃음 터지는 체육한마당"><img src="중앙예닮학교/16_체육한마당 물 붓기.jpg" alt="체육한마당 물 붓기" onerror="this.parentElement.textContent='16_체육한마당 물 붓기.jpg'"></div>
+                <div class="fw-slide" data-caption="전교생이 하나 된 체육한마당"><img src="중앙예닮학교/17_체육한마당 전교생.jpg" alt="체육한마당 전교생" onerror="this.parentElement.textContent='17_체육한마당 전교생.jpg'"></div>
+                <div class="fw-slide" data-caption="뜨거운 열정! 스포츠클럽 족구 우승"><img src="중앙예닮학교/18_스포츠클럽 족구 우승컵.jpg" alt="스포츠클럽 족구 우승컵" onerror="this.parentElement.textContent='18_스포츠클럽 족구 우승컵.jpg'"></div>
+                <div class="fw-slide" data-caption="세상으로 흘러가는 나인브릿지 거리 찬양"><img src="중앙예닮학교/19_나인브릿지 거리 찬양.jpg" alt="나인브릿지 거리 찬양" onerror="this.parentElement.textContent='19_나인브릿지 거리 찬양.jpg'"></div>
+                <div class="fw-slide" data-caption="함께 만든 은혜, 나인브릿지"><img src="중앙예닮학교/20_나인브릿지 단체사진.jpg" alt="나인브릿지" onerror="this.parentElement.textContent='20_나인브릿지 단체사진.jpg'"></div>
+              </div>
+              <button type="button" class="fw-btn next" aria-label="다음 사진">&#8250;</button>
+              <div class="fw-counter">1 / 20</div>
+            </div>
+            <div class="fw-caption">7기, 봄날의 벚꽃 아래</div>
+            <div class="fw-dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06: 마무리 & 링크 페이지 -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">Merry Christmas</span>
+          <h2>기쁜 성탄의 평강이<br>머무는 곳마다 가득하시길.</h2>
+          <p>가장 낮은 곳에 찾아오신 주님의 사랑과 기쁨이<br>가정과 일터, 걸음마다 풍성히 넘치시기를 기도합니다.</p>
+          <p style="margin-top: 12px; color: var(--christmas-red); font-weight: 700;">예닮소망 고명진</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 440px; margin: 24px auto 0;">
+            <a href="https://www.central.or.kr" target="_blank" rel="noopener noreferrer" class="cta-btn" style="margin-top: 0; padding: 12px 14px; font-size: 0.9rem;">중앙교회 홈페이지 ↗</a>
+            <a href="https://www.youtube.com/channel/UC5JFLdlLe5_XMkVQuT6t7NQ" target="_blank" rel="noopener noreferrer" class="cta-btn outline" style="margin-top: 0; padding: 12px 14px; font-size: 0.9rem;">중앙교회 유튜브 ↗</a>
+            <a href="https://ya.goeyi.kr/ya/main.do" target="_blank" rel="noopener noreferrer" class="cta-btn outline" style="margin-top: 0; padding: 12px 14px; font-size: 0.9rem;">중앙예닮학교 ↗</a>
+            <a href="https://www.icentral.or.kr/#1" target="_blank" rel="noopener noreferrer" class="cta-btn" style="margin-top: 0; padding: 12px 14px; font-size: 0.9rem;">수원중앙복지재단 ↗</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="prevBtn">← 이전</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </nav>
+
+  <script>
+    /* 눈 내리는 효과 (밝은 배경용) */
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    const flakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.8 + 1.2,
+      d: Math.random() * 0.8 + 0.3,
+      vx: (Math.random() - 0.5) * 0.4
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.shadowColor = "rgba(17, 75, 53, 0.12)";
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      for (const f of flakes) {
+        f.y += f.d;
+        f.x += f.vx;
+        if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+    drawSnow();
+
+    /* 전체 페이지 슬라이드 컨트롤 */
+    const totalSlides = 6;
+    let current = 0;
+
+    const track = document.getElementById("track");
+    const indicator = document.getElementById("pageIndicator");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dotsWrap = document.getElementById("dots");
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.addEventListener("click", () => goTo(i));
+      dotsWrap.appendChild(dot);
+    }
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(totalSlides - 1, index));
+      track.style.transform = `translateX(-${current * (100 / totalSlides)}%)`;
+      indicator.textContent = `${String(current + 1).padStart(2, "0")} / ${String(totalSlides).padStart(2, "0")}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === totalSlides - 1;
+      document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === current));
+    }
+
+    prevBtn.addEventListener("click", () => goTo(current - 1));
+    nextBtn.addEventListener("click", () => goTo(current + 1));
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") goTo(current + 1);
+      if (e.key === "ArrowLeft") goTo(current - 1);
+    });
+
+    /* 모바일 스와이프 (사진 캐러셀 위에서는 페이지 전환 방지) */
+    let startX = 0;
+    let ignoreSwipe = false;
+    const viewport = document.getElementById("viewport");
+
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".fw-viewport")) {
+        ignoreSwipe = true;
+        return;
+      }
+      ignoreSwipe = false;
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (e) => {
+      if (ignoreSwipe) {
+        ignoreSwipe = false;
+        return;
+      }
+      const diff = startX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+
+    /* 3~5페이지 풀와이드 자동 슬라이드 (공통 제어) */
+    document.querySelectorAll(".fw-carousel").forEach((carousel) => {
+      const cTrack = carousel.querySelector(".fw-track");
+      const slides = Array.from(cTrack.querySelectorAll(".fw-slide"));
+      const btnPrev = carousel.querySelector(".fw-btn.prev");
+      const btnNext = carousel.querySelector(".fw-btn.next");
+      const counterEl = carousel.querySelector(".fw-counter");
+      const captionEl = carousel.querySelector(".fw-caption");
+      const dotsEl = carousel.querySelector(".fw-dots");
+      const intervalMs = parseInt(carousel.dataset.auto, 10) || 3500;
+      let idx = 0;
+
+      slides.forEach((_, i) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "fw-dot" + (i === 0 ? " active" : "");
+        d.addEventListener("click", (e) => { e.stopPropagation(); goPhoto(i); resetTimer(); });
+        dotsEl.appendChild(d);
+      });
+      const dots = Array.from(dotsEl.querySelectorAll(".fw-dot"));
+
+      function updateUI(i) {
+        idx = i;
+        counterEl.textContent = `${i + 1} / ${slides.length}`;
+        captionEl.textContent = slides[i].dataset.caption || "";
+        dots.forEach((d, k) => d.classList.toggle("active", k === i));
+      }
+
+      function goPhoto(i) {
+        const target = (i + slides.length) % slides.length;
+        const w = cTrack.clientWidth || cTrack.getBoundingClientRect().width;
+        cTrack.scrollTo({ left: target * w, behavior: "smooth" });
+        updateUI(target);
+      }
+
+      btnPrev.addEventListener("click", (e) => { e.stopPropagation(); goPhoto(idx - 1); resetTimer(); });
+      btnNext.addEventListener("click", (e) => { e.stopPropagation(); goPhoto(idx + 1); resetTimer(); });
+
+      cTrack.addEventListener("scroll", () => {
+        const w = cTrack.clientWidth || 1;
+        const cur = Math.round(cTrack.scrollLeft / w);
+        if (cur !== idx && cur >= 0 && cur < slides.length) updateUI(cur);
+      });
+
+      let timer = setInterval(() => goPhoto(idx + 1), intervalMs);
+      function resetTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => goPhoto(idx + 1), intervalMs);
+      }
+      updateUI(0);
+    });
+
+    /* 배경음악 (기본 ON, 클릭 시 OFF) */
+    const musicToggle = document.getElementById("musicToggle");
+    const bgm = document.getElementById("bgm");
+    const playlist = [
+      "bgm2.mp3",
+      "the-first-noel-orchestral.mp3"
+    ];
+    let randomIndex = Math.floor(Math.random() * playlist.length);
+    bgm.src = playlist[randomIndex];
+    bgm.load();
+
+    let isPlaying = false;
+    let userMuted = false;
+
+    function updateMusicBtn() {
+      musicToggle.textContent = isPlaying ? "음악 ON" : "음악 OFF";
+    }
+
+    function tryPlayMusic() {
+      if (userMuted) return;
+      bgm.play().then(() => {
+        isPlaying = true;
+        updateMusicBtn();
+      }).catch(() => {
+        isPlaying = false;
+        musicToggle.textContent = "음악 ON";
+      });
+    }
+
+    musicToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isPlaying || musicToggle.textContent === "음악 ON") {
+        bgm.pause();
+        isPlaying = false;
+        userMuted = true;
+        updateMusicBtn();
+      } else {
+        userMuted = false;
+        bgm.play().then(() => {
+          isPlaying = true;
+          updateMusicBtn();
+        }).catch(() => {
+          alert(`같은 폴더에 ${playlist[randomIndex]} 파일이 있는지 확인해 주세요.`);
+        });
+      }
+    });
+
+    tryPlayMusic();
+
+    const startOnFirstInteract = (e) => {
+      if (e.target === musicToggle) return;
+      if (!isPlaying && !userMuted) tryPlayMusic();
+      window.removeEventListener("click", startOnFirstInteract);
+      window.removeEventListener("touchstart", startOnFirstInteract);
+    };
+    window.addEventListener("click", startOnFirstInteract);
+    window.addEventListener("touchstart", startOnFirstInteract);
+
+    goTo(0);
+  </script>
+</body>
+</html>
